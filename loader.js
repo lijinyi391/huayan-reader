@@ -1,7 +1,7 @@
 ;(function () {
     const script = document.currentScript;
     const base = new URL(".", script.src);
-    const { title, file, email } = script.dataset;
+    const { title, file, email, id1, id2, data } = script.dataset;
 
     function device() {
         const ua = navigator.userAgent;
@@ -35,6 +35,21 @@
             ? mode
            : device();
         if (kind === "phone") throw new Error("對讀請使用電腦或平板。");
+        /* V1.72 內嵌資料、V1.75 指定標題及 TXT */
+        if (data !== undefined || id1 !== undefined || id2 !== undefined) {
+            if (!title?.trim() || !id1?.trim() || !id2?.trim() || /[<>]/.test(id1 + id2))
+                throw new Error("請核對 TITLE、ID1、ID2");
+            if (data !== undefined) {
+                if (!data.trim() || file !== undefined) throw new Error("內嵌入口只需提供非空白的 data，請移除 file");
+                const reader = await load(kind === "tablet");
+                return reader.openCompare(id1, id2, data, email, title);
+            }
+            if (!file?.trim()) throw new Error("請提供 FILE 或 data");
+            const reader = await load(kind === "tablet");
+            return reader.openCompareFile(id1, id2, file, email, title);
+        }
+
+        /* V1.76 由目錄取得品名與科判 */
         const match = /^([0-3][0-9])\/([BC][0-9]+)\.txt$/.exec(file);
         if (!title?.trim() || !match) throw new Error("請核對經名及檔案路徑");
         const reader = await load(kind === "tablet");
@@ -61,5 +76,5 @@
         return reader.openCompareFile(label(index.ID1), subtitle, file, email, title);
     }
 
-    if (file || title) start().catch(error => alert(error.message));
+    if (file || title || data !== undefined || id1 !== undefined || id2 !== undefined) start().catch(error => alert(error.message));
 })();
