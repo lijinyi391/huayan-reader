@@ -30,6 +30,7 @@
     }
 
     async function start() {
+        const mode = script.dataset.device || "auto";
         const kind = mode === "tablet" || mode === "desktop"
             ? mode
            : device();
