@@ -30,7 +30,9 @@
     }
 
     async function start() {
-        const kind = device();
+        const kind = mode === "tablet" || mode === "desktop"
+            ? mode
+           : device();
         if (kind === "phone") throw new Error("對讀請使用電腦或平板。");
         const match = /^([0-3][0-9])\/([BC][0-9]+)\.txt$/.exec(file);
         if (!title?.trim() || !match) throw new Error("請核對經名及檔案路徑");
